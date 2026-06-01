@@ -30,10 +30,6 @@ body.dark {
   box-sizing: border-box;
 }
 
-html {
-  min-height: 100%;
-}
-
 body {
   min-height: 100vh;
   margin: 0;
@@ -217,13 +213,6 @@ button:focus-visible {
 .actions {
   justify-content: flex-end;
   gap: 10px;
-}
-
-.helper-text {
-  color: var(--muted);
-  font-size: 0.88rem;
-  line-height: 1.4;
-  margin-top: 10px;
 }
 
 .primary-button,

@@ -1,20 +1,19 @@
 const languages = [
-  { code: "en", name: "English" },
-  { code: "as", name: "Assamese" },
-  { code: "bn", name: "Bengali" },
-  { code: "gu", name: "Gujarati" },
-  { code: "hi", name: "Hindi" },
-  { code: "kn", name: "Kannada" },
-  { code: "ml", name: "Malayalam" },
-  { code: "mr", name: "Marathi" },
-  { code: "ne", name: "Nepali" },
-  { code: "or", name: "Odia" },
-  { code: "pa", name: "Punjabi" },
-  { code: "sa", name: "Sanskrit" },
-  { code: "sd", name: "Sindhi" },
-  { code: "ta", name: "Tamil" },
-  { code: "te", name: "Telugu" },
-  { code: "ur", name: "Urdu" }
+  { code: "as", name: "Assamese", speech: "as-IN" },
+  { code: "bn", name: "Bengali", speech: "bn-IN" },
+  { code: "gu", name: "Gujarati", speech: "gu-IN" },
+  { code: "hi", name: "Hindi", speech: "hi-IN" },
+  { code: "kn", name: "Kannada", speech: "kn-IN" },
+  { code: "ml", name: "Malayalam", speech: "ml-IN" },
+  { code: "mr", name: "Marathi", speech: "mr-IN" },
+  { code: "ne", name: "Nepali", speech: "ne-NP" },
+  { code: "or", name: "Odia", speech: "or-IN" },
+  { code: "pa", name: "Punjabi", speech: "pa-IN" },
+  { code: "sa", name: "Sanskrit", speech: "sa-IN" },
+  { code: "sd", name: "Sindhi", speech: "sd-IN" },
+  { code: "ta", name: "Tamil", speech: "ta-IN" },
+  { code: "te", name: "Telugu", speech: "te-IN" },
+  { code: "ur", name: "Urdu", speech: "ur-IN" }
 ];
 
 const sourceLanguage = document.querySelector("#sourceLanguage");
@@ -31,79 +30,7 @@ const swapLanguages = document.querySelector("#swapLanguages");
 const themeToggle = document.querySelector("#themeToggle");
 
 let lastTranslation = "";
-let speechVoices = [];
-const speechSupported = "speechSynthesis" in window;
-
-const speechLanguageMap = {
-  en: "en-US",
-  as: "as-IN",
-  bn: "bn-IN",
-  gu: "gu-IN",
-  hi: "hi-IN",
-  kn: "kn-IN",
-  ml: "ml-IN",
-  mr: "mr-IN",
-  ne: "ne-NP",
-  or: "or-IN",
-  pa: "pa-IN",
-  sa: "sa-IN",
-  sd: "sd-PK",
-  ta: "ta-IN",
-  te: "te-IN",
-  ur: "ur-PK"
-};
-
-function loadSpeechVoices() {
-  if (!speechSupported) {
-    speakText.disabled = true;
-    speakText.title = "Speech synthesis is not supported in this browser.";
-    return;
-  }
-
-  function refreshVoices() {
-    speechVoices = window.speechSynthesis.getVoices() || [];
-    updateSpeakButtonState();
-  }
-
-  refreshVoices();
-  if (!speechVoices.length) {
-    window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
-  }
-}
-
-function updateSpeakButtonState() {
-  speakText.disabled = !speechSupported || !lastTranslation;
-  if (!speechSupported) {
-    speakText.title = "Speech synthesis is not supported in this browser.";
-  } else if (!lastTranslation) {
-    speakText.title = "Translate text first to enable speech.";
-  } else {
-    speakText.title = "Speak the translated text.";
-  }
-}
-
-function findVoiceForLanguage(languageCode) {
-  const locale = speechLanguageMap[languageCode] || languageCode;
-  const normalizedLocale = locale.toLowerCase();
-  const normalizedLang = languageCode.toLowerCase();
-
-  const exactMatch = speechVoices.find((voice) =>
-    voice.lang.toLowerCase() === normalizedLocale
-  );
-  if (exactMatch) return exactMatch;
-
-  const prefixMatch = speechVoices.find((voice) =>
-    voice.lang.toLowerCase().startsWith(normalizedLang)
-  );
-  if (prefixMatch) return prefixMatch;
-
-  const containsMatch = speechVoices.find((voice) =>
-    voice.lang.toLowerCase().includes(normalizedLang)
-  );
-  if (containsMatch) return containsMatch;
-
-  return speechVoices.find((voice) => voice.lang.toLowerCase().startsWith("en")) || null;
-}
+let availableVoices = [];
 
 function fillLanguageSelects() {
   const options = languages
@@ -113,7 +40,7 @@ function fillLanguageSelects() {
   sourceLanguage.innerHTML = options;
   targetLanguage.innerHTML = options;
   sourceLanguage.value = "hi";
-  targetLanguage.value = "en";
+  targetLanguage.value = "ta";
 }
 
 function setStatus(message, isError = false) {
@@ -129,7 +56,7 @@ function updateOutput(text, placeholder = false) {
   translatedText.textContent = text;
   lastTranslation = placeholder ? "" : text;
   copyText.disabled = placeholder;
-  updateSpeakButtonState();
+  speakText.disabled = placeholder;
 }
 
 async function translateText() {
@@ -196,24 +123,41 @@ async function copyTranslation() {
   }
 }
 
+function loadVoices() {
+  if (!window.speechSynthesis) return;
+  availableVoices = window.speechSynthesis.getVoices();
+}
+
+function getTargetSpeechLanguage() {
+  const selectedLanguage = languages.find((language) => language.code === targetLanguage.value);
+  return selectedLanguage ? selectedLanguage.speech : targetLanguage.value;
+}
+
+function getVoiceForLanguage(languageCode) {
+  const shortCode = languageCode.split("-")[0];
+  return availableVoices.find((voice) => voice.lang === languageCode)
+    || availableVoices.find((voice) => voice.lang.toLowerCase().startsWith(`${shortCode}-`));
+}
+
 function speakTranslation() {
-  if (!lastTranslation || !speechSupported) return;
+  if (!lastTranslation || !window.speechSynthesis) return;
+
+  loadVoices();
+
+  const speechLanguage = getTargetSpeechLanguage();
+  const voice = getVoiceForLanguage(speechLanguage);
+
+  if (!voice) {
+    setStatus("Voice unavailable", true);
+    return;
+  }
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(lastTranslation);
-  const languageCode = targetLanguage.value;
-  const locale = speechLanguageMap[languageCode] || languageCode;
-
-  utterance.lang = locale;
-  const voice = findVoiceForLanguage(languageCode);
-  if (voice) {
-    utterance.voice = voice;
-    setStatus("Speaking");
-  } else {
-    setStatus("Selected language voice unavailable; using fallback voice.");
-  }
-
+  utterance.lang = speechLanguage;
+  utterance.voice = voice;
   window.speechSynthesis.speak(utterance);
+  setStatus("Speaking");
 }
 
 function swapSelectedLanguages() {
@@ -251,8 +195,12 @@ function loadTheme() {
 
 fillLanguageSelects();
 loadTheme();
-loadSpeechVoices();
+loadVoices();
 updateCharacterCount();
+
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
 
 translateButton.addEventListener("click", translateText);
 clearText.addEventListener("click", clearInput);

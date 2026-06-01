@@ -8,7 +8,7 @@ A simple web-based language translation tool created for CodeAlpha Artificial In
 - Select source and target languages
 - Uses Google Translate
 - Copy translated text to clipboard
-- Listen to translated text using browser text-to-speech
+- Listen to translated text when the selected voice is available in the browser
 - Swap selected languages
 - Light and dark theme
 - Responsive interface for desktop and mobile screens
