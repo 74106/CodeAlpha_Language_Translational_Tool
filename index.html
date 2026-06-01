@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language Translation Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="workspace" aria-labelledby="app-title">
+      <div class="title-row">
+        <div>
+          <h1 id="app-title">Language Translation Tool</h1>
+        </div>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme">
+          <span aria-hidden="true">T</span>
+        </button>
+      </div>
+
+      <div class="language-bar" aria-label="Language selection">
+        <label>
+          <span>Source</span>
+          <select id="sourceLanguage"></select>
+        </label>
+
+        <button class="swap-button" id="swapLanguages" type="button" aria-label="Swap languages" title="Swap languages">
+          <span aria-hidden="true">&lt;&gt;</span>
+        </button>
+
+        <label>
+          <span>Target</span>
+          <select id="targetLanguage"></select>
+        </label>
+      </div>
+
+      <div class="translator-grid">
+        <section class="panel" aria-labelledby="input-title">
+          <div class="panel-header">
+            <h2 id="input-title">Original Text</h2>
+            <span id="characterCount">0 / 500</span>
+          </div>
+          <textarea id="sourceText" maxlength="500" placeholder="Type or paste text here..." spellcheck="true"></textarea>
+          <div class="actions">
+            <button id="clearText" class="secondary-button" type="button">Clear</button>
+            <button id="translateButton" class="primary-button" type="button">Translate</button>
+          </div>
+        </section>
+
+        <section class="panel output-panel" aria-labelledby="output-title" aria-live="polite">
+          <div class="panel-header">
+            <h2 id="output-title">Translated Text</h2>
+            <span id="statusText">Ready</span>
+          </div>
+          <div id="translatedText" class="translation-output">Your translation will appear here.</div>
+          <div class="actions">
+            <button id="speakText" class="secondary-button" type="button" disabled>Speak</button>
+            <button id="copyText" class="secondary-button" type="button" disabled>Copy</button>
+          </div>
+          <div class="helper-text" id="speechHint">Speech support depends on browser/OS and installed voices.</div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
